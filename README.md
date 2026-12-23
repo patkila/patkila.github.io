@@ -2,11 +2,24 @@
 
 Ride a goat down an endless Alpine descent while an avalanche chases you. It runs in the browser, built with Three.js.
 
-![The rider and goat gallop into an Alpine village as a headbutted cow flies ahead](docs/goatfall.jpg)
+**[Play Goatfall in your browser](https://rupertgermann.github.io/goatfall/)**. There is nothing to install.
 
-## Play
+[![The Goatfall title screen: a rider in a red jacket grips the horns of a furry goat on a snowy slope](docs/screenshots/title.jpg)](https://rupertgermann.github.io/goatfall/)
 
-Download `goatfall.html` from the latest release and open it in Chrome on a desktop computer. The file contains the whole game and works offline.
+## The ride
+
+The mountain never ends, and the avalanche never stops. If you only gallop straight ahead, it catches you after about a kilometre. Flips, wall rides and headbutts score style points.
+
+<p>
+  <img src="docs/screenshots/village.jpg" alt="The rider and goat gallop into a village as a headbutted cow flies ahead" width="49%">
+  <img src="docs/screenshots/wall-ride.jpg" alt="The goat gallops along a gorge wall beside a deep blue crevasse" width="49%">
+</p>
+<p>
+  <img src="docs/screenshots/ice-cave.jpg" alt="The goat races through a turquoise ice cave towards the bright exit" width="49%">
+  <img src="docs/screenshots/avalanche.jpg" alt="Looking back at the goat and rider with a wall of snow close behind them" width="49%">
+</p>
+
+## Controls
 
 | Key | Action |
 |---|---|
@@ -21,6 +34,12 @@ Download `goatfall.html` from the latest release and open it in Chrome on a desk
 
 The arrow keys work too. Steer up the gorge walls to ride them, jump the crevasses, and keep moving.
 
+Goatfall is tested in Chrome on a desktop computer. Safari, Firefox and gamepads are untested.
+
+## Play offline
+
+Download `goatfall.html` from the [latest release](https://github.com/rupertgermann/goatfall/releases/latest) and open it in Chrome. The file contains the whole game.
+
 ## Develop
 
 ```bash
@@ -31,3 +50,5 @@ npm run build   # writes the whole game to dist/index.html
 ```
 
 `src/contract.ts` holds the shared types and `src/track.ts` the one surface that physics and rendering both use. Every other folder in `src` is one system of the game. `tools/shot.mjs` plays a scripted run, saves pictures of it, and measures the cost of a frame.
+
+Every push to `main` runs the tests, builds the game and publishes it with the [Pages workflow](.github/workflows/pages.yml). If a test or the build fails, the previous version stays online.
