@@ -52,3 +52,7 @@ npm run build   # writes the whole game to dist/index.html
 `src/contract.ts` holds the shared types and `src/track.ts` the one surface that physics and rendering both use. Every other folder in `src` is one system of the game. `tools/shot.mjs` plays a scripted run, saves pictures of it, and measures the cost of a frame.
 
 Every push to `main` runs the tests, builds the game and publishes it with the [Pages workflow](.github/workflows/pages.yml). If a test or the build fails, the previous version stays online.
+
+## License
+
+Goatfall is released under the [MIT license](LICENSE). Three.js has its own MIT copyright notice, and the built HTML file includes both.

@@ -9,7 +9,8 @@ const singleFile = (): Plugin => ({
   generateBundle(_, bundle) {
     const html = bundle['index.html']
     if (html?.type !== 'asset') this.error('index.html is missing from the bundle')
-    const licence = `<!--\nIncludes three.js\n\n${readFileSync('node_modules/three/LICENSE', 'utf8').trim()}\n-->\n`
+    const text = (path: string) => readFileSync(path, 'utf8').trim()
+    const licence = `<!--\nGoatfall\n\n${text('LICENSE')}\n\nIncludes three.js\n\n${text('node_modules/three/LICENSE')}\n-->\n`
     let page = String(html.source).replace(/(?=<html)/, () => licence)
     for (const [name, file] of Object.entries(bundle)) {
       if (file.type !== 'chunk') continue
