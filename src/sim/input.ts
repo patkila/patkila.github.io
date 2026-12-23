@@ -1,5 +1,6 @@
 import type { Game, InputState } from '../contract.ts'
 import { clamp, damp } from '../util/math.ts'
+import { H } from './body.ts'
 
 export const createInputState = (): InputState => ({
   steer: 0, throttle: 0, brake: 0, jump: false, ram: false, bleat: false, pitch: 0, spin: 0,
@@ -11,15 +12,18 @@ export const createInputState = (): InputState => ({
  */
 export function createInput(game: Game): { update(dt: number): void; reset(): void } {
   const down = new Set<string>()
+  const tapped = new Map<string, number>() // seconds a press still counts, so a tap shorter than a frame is not lost
   if (typeof window !== 'undefined') {
     addEventListener('keydown', (e) => {
       down.add(e.code)
+      tapped.set(e.code, H)
       if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault()
     })
     addEventListener('keyup', (e) => down.delete(e.code))
     addEventListener('blur', () => down.clear())
   }
-  const key = (a: string, b?: string) => (down.has(a) || (b !== undefined && down.has(b)) ? 1 : 0)
+  const held = (code: string) => down.has(code) || tapped.has(code)
+  const key = (a: string, b?: string) => (held(a) || (b !== undefined && held(b)) ? 1 : 0)
   let steer = 0
   let wasBack = 0, flipKey = false // S pressed in the air is a flip, and stays one until released
 
@@ -36,7 +40,8 @@ export function createInput(game: Game): { update(dt: number): void; reset(): vo
       wasBack = back
       const slowing = flipKey ? 0 : back
       const x = key('KeyD', 'ArrowRight') - key('KeyA', 'ArrowLeft')
-      steer = damp(steer, x, x ? 9 : 14, dt)
+      if (x * steer < 0) steer = 0 // a change of direction starts from the middle, not from the old side
+      steer = damp(steer, x, 22, dt)
       let st = steer, pi = up - back, sp = x // pitch and spin stay raw: air.ts eases the rotation itself
       let throttle = slowing ? 0 : up ? 1 : 0.6
       let brake = slowing
@@ -64,6 +69,12 @@ export function createInput(game: Game): { update(dt: number): void; reset(): vo
       i.jump = jump
       i.ram = ram
       i.bleat = bleat
+
+      // gone once a physics step has surely seen it, and never kept through a pause (dt 0)
+      for (const [code, left] of tapped) {
+        if (dt && left - dt > 1e-6) tapped.set(code, left - dt)
+        else tapped.delete(code)
+      }
     },
   }
 }

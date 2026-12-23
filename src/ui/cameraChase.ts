@@ -46,6 +46,11 @@ export class ChaseCam {
     this.#snap = true
   }
 
+  /** A small push in, the moment he gathers himself. */
+  crouch(): void {
+    this.#dolly.v -= 1.6
+  }
+
   jump(power: number): void {
     this.#dolly.v += 2.5 * power
   }

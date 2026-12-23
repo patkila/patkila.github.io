@@ -58,6 +58,11 @@ export function createRideFx(game: Game, pool: Particles, tracks: ReturnType<typ
       burst(at, 3 + hard * 6, 1.5, 3, 0.028, 0.55, Kind.chunk, 0.45)
     }
   })
+  game.events.on('crouch', () => {
+    groundAt(p.pos)
+    burst(p.pos, 16, 3.5, 0.8, 0.12, 0.5, p.ice > 0.5 ? Kind.glint : Kind.powder, 0.6)
+    burst(p.pos, 14, 3.5, 1.6, 0.03, 0.4, Kind.chunk, 0.6)
+  })
   game.events.on('jump', ({ power }) => {
     groundAt(p.pos)
     burst(p.pos, 18 + power * 24, 3, 2, 0.22, 0.9, p.ice > 0.5 ? Kind.glint : Kind.powder)

@@ -103,6 +103,12 @@ export function createAudio(game: Game): System & { stats(): { live: number; voi
     // a synthetic start (?auto=1) is no gesture, and a context made then would only log a warning
     if (navigator.userActivation?.hasBeenActive ?? true) init()
   })
+  // answers the key at once: hooves dig in and he sucks in air, the grunt comes with the take-off
+  on('crouch', () => {
+    if (game.player.ice > 0.5) later('hoofIce', 0, 1.2, 0.8)
+    else later('thump', 0, 0.4, 1.6)
+    later('huff', 0, 0.9, 1.3)
+  })
   on('jump', ({ power }) => {
     later('whoosh', 0, 0.5 + power * 0.5, 0.85 + power * 0.3)
     later('grunt', 0, 0.6 + power * 0.4, vary())

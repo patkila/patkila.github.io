@@ -311,8 +311,11 @@ export function createHud(root: HTMLElement, game: Game) {
       set('mirror', Math.round(game.mirror.show * 20) / 20, (v) => (mirror.style.opacity = String(v)))
       set('shake', game.mirror.show > 0 && gap < 30, (v) => mirror.classList.toggle('shake', v))
 
-      const jc = p.mode === 'ride' ? Math.round(p.jumpCharge * 40) / 40 : 0
-      set('charging', jc > 0, (v) => (charge.style.opacity = v ? '1' : '0'))
+      const jc = p.mode === 'ride' ? Math.ceil(p.jumpCharge * 40) / 40 : 0 // up: the ring shows from the first step
+      set('charging', jc > 0, (v) => {
+        charge.style.opacity = v ? '1' : '0'
+        if (v) punch(charge, 1.5)
+      })
       set('charge', jc, (v) => {
         arc.setAttribute('stroke-dasharray', `${(v * ARC).toFixed(1)} 999`)
         arc.setAttribute('stroke', v >= 1 ? '#b3261e' : '#f4ead2')

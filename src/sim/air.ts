@@ -196,6 +196,7 @@ function land(sim: Sim, impact: number): void {
       if (clean) boost(b, Math.min(6, points / 200))
     }
   }
-  b.flip = b.spin = b.charge = 0
+  b.flip = b.spin = 0
+  if (shown) b.charge = 0 // a bump too short to notice does not cost a jump he is still charging
   if (b.buffer > 0 && !ctl.jump) jump(sim, b.bufferCharge)
 }

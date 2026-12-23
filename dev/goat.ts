@@ -28,7 +28,7 @@ const force = {
     if (mode === 'rammed' && t >= next - 0.8 && t - dt < next - 0.8 && t > 1) smash(true)
     if (mode === 'buried') p.mode = 'buried'
     if (mode === 'brake') p.brake = 1
-    if (mode === 'charge') p.jumpCharge = 1
+    if (mode === 'charge') p.jumpCharge = p.crouch = 1
     if (mode === 'ram' || mode === 'rammed') p.ram = t > 1 && (t - 1) % 1 < 0.4 ? 1 : 0
     if (mode === 'steerL') p.steer = -1
     if (mode === 'steerR') p.steer = 1

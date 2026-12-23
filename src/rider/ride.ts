@@ -121,18 +121,18 @@ export function createRidePose(game: Game) {
     tuck = damp(tuck, title ? 0 : Math.max(p.ram, plunging && p.speed > 8 ? 1 : 0), 9, dt)
     // hard carve: he hangs off to the inside. On a wall he leans up the slope, which is goat-right when positive
     const carve = title ? 0 : Math.sign(p.steer) * smoothstep(0.4, 0.9, Math.abs(p.steer))
-    hang = damp(hang, carve, 7, dt)
+    hang = damp(hang, carve, 14, dt)
     uphill = damp(uphill, title ? 0 : p.wallrun ? clamp(right.y * 1.4, -1, 1) : clamp(right.y * 0.4, -0.25, 0.25), 6, dt)
 
     const steer = title ? 0 : p.steer
-    const charge = p.jumpCharge, ram = p.ram, brake = p.brake
+    const charge = p.crouch, ram = p.ram, brake = p.brake
     const sit = crouch * (1 - tuck)
     const breathe = Math.sin(time * 1.7)
     const wantLean = title
       ? TITLE_LEAN + breathe * 0.012
       : 0.1 + crouch * 0.34 + tuck * 0.5 + charge * 0.35 - brake * 0.35 + squash * 2.5 + Math.max(lift.x, 0) * 0.6 - clamp(aFwd * 0.003, -0.06, 0.06)
     lean.step(wantLean, 90, 15, dt)
-    turn.step(steer, 70, 14, dt)
+    turn.step(steer, 260, 27, dt)
     sway.step(clamp(-aSide * 0.0022, -0.07, 0.07), 80, 10, dt)
 
     // glance over the shoulder while the avalanche is close

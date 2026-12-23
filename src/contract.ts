@@ -35,6 +35,7 @@ export interface PlayerState {
   throttle: number // 0..1
   brake: number // 0..1
   jumpCharge: number // 0..1 while jump is held on the ground
+  crouch: number // 0..1 how far he is gathered for a jump: half of it at once when the key goes down
   airTime: number // seconds since leaving the ground, 0 on the ground
   ram: number // 0..1 headbutt envelope
   wallrun: boolean
@@ -149,6 +150,7 @@ export interface EventMap {
   start: Record<string, never>
   over: { cause: string }
   zone: { kind: ZoneKind }
+  crouch: Record<string, never> // jump pressed on the ground, the take-off comes on release
   jump: { power: number }
   land: { impact: number; airTime: number } // impact: m/s into the surface
   crash: { vel: THREE.Vector3; cause: 'obstacle' | 'landing' | 'pit' }
@@ -211,7 +213,7 @@ export function createPlayer(): PlayerState {
     pos: new THREE.Vector3(), vel: new THREE.Vector3(), quat: new THREE.Quaternion(),
     fwd: new THREE.Vector3(0, 0, -1), right: new THREE.Vector3(1, 0, 0), up: new THREE.Vector3(0, 1, 0),
     s: 0, u: 0, height: 0, theta: 0, normal: new THREE.Vector3(0, 1, 0),
-    speed: 0, steer: 0, throttle: 0, brake: 0, jumpCharge: 0, airTime: 0, ram: 0, boost: 0, recover: 0,
+    speed: 0, steer: 0, throttle: 0, brake: 0, jumpCharge: 0, crouch: 0, airTime: 0, ram: 0, boost: 0, recover: 0,
     wallrun: false, ice: 0, accel: new THREE.Vector3(),
   }
 }

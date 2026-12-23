@@ -22,7 +22,7 @@ const script: System = {
     clock += dt
     const p = game.player
     for (const k of ['steer', 'brake', 'ram'] as const) if (q.has(k)) p[k] = Number(q.get(k))
-    if (q.has('charge')) p.jumpCharge = Number(q.get('charge'))
+    if (q.has('charge')) p.jumpCharge = p.crouch = Number(q.get('charge'))
     if (q.has('title')) game.phase = 'title'
     if (q.has('threat')) game.avalanche.threat = Number(q.get('threat'))
     if (down) p.mode = 'crash'

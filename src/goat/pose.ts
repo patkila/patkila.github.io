@@ -39,7 +39,7 @@ export function createPose(game: Game, rig: Rig): Pose {
   const squash = new Spring(), lagX = new Spring(), lagY = new Spring(), lagZ = new Spring()
   const earSpring = [new Spring(), new Spring()], tailSpring = new Spring(), bellySpring = new Spring(), beardSpring = new Spring()
   const steer = new Spring()
-  let time = 0, phase = 0, air = 0, crash = 0, bleatT = 0, blinkIn = 2, blinkT = 0, twitchIn = 1, twitchEar = 0, ramS = 0, brakeS = 0, chargeS = 0
+  let time = 0, phase = 0, air = 0, crash = 0, bleatT = 0, blinkIn = 2, blinkT = 0, twitchIn = 1, twitchEar = 0, ramS = 0, brakeS = 0
   const wasStance = [true, true, true, true]
   let ramT = 9, recoilT = 9, stumbleT = 9, buriedT = 0, gaze = 0
   const buried: Buried = { depth: 0, rear: 0, roll: 0, up: 0, headPitch: 0, yaw: 0, shake: 0, lid: 0, kick: 0 }
@@ -80,7 +80,7 @@ export function createPose(game: Game, rig: Rig): Pose {
     }
     // brake: front hooves dig in ahead, hind feet slide under
     z += brakeS * (front ? -0.3 : -0.17)
-    x *= 1 + brakeS * 0.15 + chargeS * 0.2
+    x *= 1 + brakeS * 0.15 + p.crouch * 0.2
     // headbutt: front hooves stab out ahead, hind legs drive; stumble: the front pair crosses up
     const butt = bump(ramT, 0.1, 0.2, 0.36, 0.6)
     z += butt * (front ? -0.22 : 0.18)
@@ -157,7 +157,7 @@ export function createPose(game: Game, rig: Rig): Pose {
     thud: 0,
     buried,
     reset() {
-      time = phase = air = crash = bleatT = blinkT = ramS = brakeS = chargeS = buriedT = 0
+      time = phase = air = crash = bleatT = blinkT = ramS = brakeS = buriedT = 0
       ramT = recoilT = stumbleT = 9
       this.thud = 0
       buriedAt(0, 0, buried)
@@ -189,14 +189,13 @@ export function createPose(game: Game, rig: Rig): Pose {
       crash = damp(crash, p.mode === 'crash' ? 1 : under ? buried.kick : 0, 10, dt)
       ramS = damp(ramS, p.ram, 18, dt)
       brakeS = damp(brakeS, p.mode === 'ride' ? p.brake * smoothstep(0.5, 4, speed) : 0, 9, dt)
-      chargeS = damp(chargeS, p.mode === 'ride' ? p.jumpCharge : 0, 12, dt)
       const moving = smoothstep(0.1, 1, speed)
       gaitAt(speed, gait)
       const before = phase
       if (p.mode === 'ride' && moving > 0) phase = (phase + (speed * dt * (stumbleT < 0.3 ? 0.6 : 1)) / gait.stride) % 1
       invRoot.copy(p.quat).invert()
       accel.copy(p.accel).applyQuaternion(invRoot).clampLength(0, 45)
-      steer.step(p.steer, 90, 14, dt)
+      steer.step(p.steer, 380, 32, dt)
       const st = clamp(steer.x, -1.2, 1.2)
       const gal = gait.gallop * moving * (1 - air) * (1 - crash) * (1 - 0.85 * brakeS)
       const trot = gait.trot * moving * (1 - air)
@@ -232,16 +231,16 @@ export function createPose(game: Game, rig: Rig): Pose {
       lagX.step(clamp(-accel.x * 0.0022, -0.05, 0.05), 90, 11, dt)
       lagY.step(clamp(-accel.y * 0.0014, -0.05, 0.04), 110, 11, dt)
       lagZ.step(clamp(-accel.z * 0.0018, -0.05, 0.05), 90, 11, dt)
-      y += lagY.x - 0.23 * chargeS - 0.1 * brakeS + brakeS * 0.008 * Math.sin(time * 41)
+      y += lagY.x - 0.23 * p.crouch - 0.1 * brakeS + brakeS * 0.008 * Math.sin(time * 41)
       y += -0.04 * wind - 0.11 * lunge + 0.03 * recoil - 0.09 * trip
-      pitch += 0.15 * brakeS + 0.02 * chargeS
+      pitch += 0.15 * brakeS + 0.02 * p.crouch
       pitch += 0.13 * wind - 0.19 * lunge + 0.12 * recoil - 0.13 * trip
       if (p.mode === 'air') pitch += clamp(p.vel.dot(p.normal) * 0.018, -0.09, 0.14) * air
       const roll = -st * 0.14 * smoothstep(1, 9, speed) + walk * 0.025 * Math.sin(at) + lagX.x * 0.8
       shift('body', lagX.x * 0.5, y, lagZ.x + 0.06 * brakeS + 0.06 * wind - 0.13 * lunge + 0.08 * recoil)
       rot('body', pitch + crash * Math.sin(time * 7) * 0.12, -st * 0.04, roll + reel * 0.09)
       rot('chest', -arch * 0.14 - 0.1 * lunge + 0.04 * wind, -st * 0.05)
-      rot('hips', arch * 0.22 - 0.11 * chargeS - 0.1 * brakeS + 0.1 * lunge, st * 0.06)
+      rot('hips', arch * 0.22 - 0.11 * p.crouch - 0.1 * brakeS + 0.1 * lunge, st * 0.06)
       shift('hips', 0, 0.06 * lunge, 0) // rump up as the head goes down
       bellySpring.step(0, 190, 9, dt)
       shift('belly', -roll * 0.05, clamp(bellySpring.x + lagY.x * 0.6 + arch * 0.02, -0.06, 0.04), lagZ.x * 0.4)
@@ -253,13 +252,13 @@ export function createPose(game: Game, rig: Rig): Pose {
       bleatT -= dt
       const loose = under ? 0 : crash * Math.sin(time * 9.3)
       const turn = under ? buried.yaw : 0, shake = under ? buried.shake : 0
-      const nx = -pitch * 0.5 + arch * 0.08 - 0.22 * chargeS + 0.04 * bleat + idle * 0.015 * breathe + loose * 0.3
+      const nx = -pitch * 0.5 + arch * 0.08 - 0.22 * p.crouch + 0.04 * bleat + idle * 0.015 * breathe + loose * 0.3
         + 0.2 * wind - 0.3 * lunge + 0.24 * recoil - 0.12 * trip
       shift('neck1', 0, -0.1 * lunge + 0.02 * wind, 0.05 * wind - 0.05 * lunge + 0.05 * recoil)
       rot('neck1', nx, -st * 0.15 + look * 0.22 + turn * 0.35 + (under ? 0 : crash * Math.sin(time * 6.1) * 0.35))
       rot('neck2', 0.05 * bleat - 0.05 * lunge, -st * 0.1 + look * 0.2 + turn * 0.3 + shake * 0.3, reel * 0.15)
       const butt = under ? buried.headPitch : -0.2 * wind - 0.34 * lunge + 0.3 * recoil
-      const hx = -pitch * 0.35 + butt + 0.28 * chargeS + 0.22 * bleat - 0.05 * gal + loose * 0.25 + idle * 0.05 * noise1(time * 0.9, 7)
+      const hx = -pitch * 0.35 + butt + 0.28 * p.crouch + 0.22 * bleat - 0.05 * gal + loose * 0.25 + idle * 0.05 * noise1(time * 0.9, 7)
       rot('head', hx, -st * 0.1 + look * 0.22 + turn * 0.35 + shake * 0.5, st * 0.08 - look * 0.05 + reel * 0.3 + shake + (under ? 0 : crash * Math.sin(time * 8) * 0.3))
 
       // ---- face

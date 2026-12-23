@@ -59,11 +59,11 @@ export function groundStep(sim: Sim): void {
   const side = Math.sign(c.u)
   // towards the rail the stick fades out, looking a third of a second ahead, so a held key settles on it
   if (steer * side > 0) steer *= clamp((railU(game.track, c.s) - Math.abs(c.u) - b.vel.dot(pr.r) * side * 0.35) / 5, -0.25, 1)
-  b.psi = damp(b.psi, steer * maxPsi, lerp(7, 4, ice), H)
+  b.psi = damp(b.psi, steer * maxPsi, lerp(13, 7, ice), H)
   let slip = b.psi - phi
   slip = Math.atan2(Math.sin(slip), Math.cos(slip))
-  const rate = lerp(lerp(9, 3, ice), 1.7, b.wall)
-  const limit = (lerp(lerp(27, 12, ice), 40, b.wall) * H) / Math.max(v, 4)
+  const rate = lerp(lerp(13, 4, ice), 1.7, b.wall)
+  const limit = (lerp(lerp(38, 15, ice), 40, b.wall) * H) / Math.max(v, 4)
   phi += clamp(slip * (1 - Math.exp(-rate * H)), -limit, limit)
   v *= 1 - Math.min(Math.abs(slip), 1) * lerp(0.12, 0.03, ice) * H
 
@@ -128,8 +128,10 @@ export function groundStep(sim: Sim): void {
   } else b.loop = 0
   game.score.loop = Math.min(1, Math.abs(b.loop) / (Math.PI * 2))
 
-  if (ctl.jump && !b.lockJump) b.charge = Math.min(1, b.charge + H / 0.6)
-  else if (b.prevJump) {
+  if (ctl.jump && !b.lockJump) {
+    if (!b.charge) game.events.emit('crouch', {})
+    b.charge = Math.min(1, b.charge + H / 0.6)
+  } else if (b.prevJump) {
     jump(sim, b.charge)
     return
   } else b.charge = 0

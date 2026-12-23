@@ -42,6 +42,7 @@ export class CameraRig {
   constructor(game: Game) {
     const { events } = game
     this.#mirror = new MirrorCam(game)
+    events.on('crouch', () => this.#chase.crouch())
     events.on('jump', ({ power }) => this.jump(power))
     events.on('land', ({ impact }) => this.kick(Math.min(0.7, Math.max(0, impact - 4) / 22)))
     events.on('crash', ({ cause }) => this.crash(cause))

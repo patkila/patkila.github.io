@@ -148,11 +148,12 @@ export function createSim(game: Game, opts: { pilot?: Pilot } = {}): System {
     p.height = Math.abs(b.height - prevC.height) < 3 ? lerp(prevC.height, b.height, alpha) : b.height
     p.ice = game.track.ice(c.s)
     p.wallrun = b.wallrun
-    p.jumpCharge = b.state === 'ground' ? b.charge : 0
+    p.jumpCharge = mode === 'ride' ? b.charge : 0
+    p.crouch = damp(p.crouch, p.jumpCharge && 0.5 + 0.5 * p.jumpCharge, 40, dt)
     p.ram = b.ram
     p.boost = Math.min(1, b.boostTime / BOOST_SECONDS) * Math.min(1, b.boostPower / 4)
     p.recover = b.state === 'tumble' ? Math.min(1, b.stateTime / b.duration) : 0
-    p.steer = damp(p.steer, ctl.steer, 12, dt)
+    p.steer = damp(p.steer, ctl.steer, 30, dt)
     p.throttle = ctl.throttle
     p.brake = ctl.brake
   }
@@ -178,7 +179,7 @@ export function createSim(game: Game, opts: { pilot?: Pilot } = {}): System {
     p.accel.set(0, 0, 0)
     p.mode = 'ride'
     p.modeTime = 0
-    p.steer = 0
+    p.steer = p.crouch = 0
     sim.ctl = NEUTRAL
     publish(1, 0)
   }
