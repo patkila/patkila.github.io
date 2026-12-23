@@ -2,6 +2,8 @@
 
 Ride a goat down an endless Alpine descent while an avalanche chases you. It runs in the browser, built with Three.js.
 
+Goatfall is inspired by [Goat Kicker](https://lumhop.com/goatkicker) by [offsyntax](https://x.com/offsyntax/status/2135464555870290047). The feature list in the [initial prompt](docs/initial_prompt.md) comes from their post.
+
 **[Play Goatfall in your browser](https://rupertgermann.github.io/goatfall/)**. There is nothing to install.
 
 [![The Goatfall title screen: a rider in a red jacket grips the horns of a furry goat on a snowy slope](docs/screenshots/title.jpg)](https://rupertgermann.github.io/goatfall/)
@@ -18,6 +20,10 @@ The mountain never ends, and the avalanche never stops. If you only gallop strai
   <img src="docs/screenshots/ice-cave.jpg" alt="The goat races through a turquoise ice cave towards the bright exit" width="49%">
   <img src="docs/screenshots/avalanche.jpg" alt="Looking back at the goat and rider with a wall of snow close behind them" width="49%">
 </p>
+
+When it is over, you get your score and a postcard from the mountain.
+
+![The end of a run: the goat's head, a boot, a hat and a hand stick out of the snow beside a postcard and a score of 12,901](docs/screenshots/end.jpg)
 
 ## Controls
 
