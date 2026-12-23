@@ -59,6 +59,10 @@ npm run build   # writes the whole game to dist/index.html
 
 Every push to `main` runs the tests, builds the game and publishes it with the [Pages workflow](.github/workflows/pages.yml). If a test or the build fails, the previous version stays online.
 
+## Support
+
+Support development on [Patreon](https://patreon.com/rupertgermann) or [Buy Me a Coffee](https://buymeacoffee.com/rupertgermann).
+
 ## License
 
 Goatfall is released under the [MIT license](LICENSE). Three.js has its own MIT copyright notice, and the built HTML file includes both.
